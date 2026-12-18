@@ -70,7 +70,7 @@ slides = []
 for n, (kind, i) in enumerate(SHOW):
     if kind == "c":
         c = CANVAS[i]
-        slides.append(("", f'<a href="werk/{c[1]}.html">{can(c, n == 0)}</a>', f'<a href="werk/{c[1]}.html"><i>{e(c[0])}</i>, Acryl auf Leinwand, {c[2]}</a>'))
+        slides.append(("", f'<a href="werk/{c[1]}.html">{can(c, n == 0)}</a>', f'<a href="werk/{c[1]}.html"><i>{e(c[0])}</i>, Acryl auf Leinwand, {c[2].replace(' ', '&nbsp;')}</a>'))
     else:
         slides.append(("", f'<a href="werk/aktuelle-arbeiten.html#a{i+1}">{cur(i)}</a>', f'<a href="werk/aktuelle-arbeiten.html#a{i+1}">Aktuelle Arbeiten, {i+1} / {len(CURRENT)}</a>'))
 open(OUT + "/index.html", "w").write(page("Kristin Damaschke", viewer(slides), cls="full"))
@@ -87,7 +87,7 @@ open(OUT + "/werk.html", "w").write(page("Werk · Kristin Damaschke", werk, "Wer
 # ---------- Kapitel Leinwand: ein Bild zur Zeit, je Werk auch eine eigene Seite
 def can_cap(c, p=""):
     t, slug, f, src, w, h, u = c
-    return f'<i>{e(t)}</i>, Acryl auf Leinwand, {f} &nbsp;·&nbsp; <a href="mailto:{MAIL}?subject={quote("Anfrage zu „" + t + "“")}">Anfrage</a> &nbsp;·&nbsp; <a href="{u}">Saatchi Art</a>'
+    return f'<i>{e(t)}</i>, Acryl auf Leinwand, {f.replace(' ', '&nbsp;')} &nbsp;·&nbsp; <a href="mailto:{MAIL}?subject={quote("Anfrage zu „" + t + "“")}">Anfrage</a> &nbsp;·&nbsp; <a href="{u}">Saatchi Art</a>'
 open(OUT + "/werk/leinwand.html", "w").write(page("Arbeiten auf Leinwand · Kristin Damaschke",
     viewer([(c[1], can(c, k == 0), can_cap(c)) for k, c in enumerate(CANVAS)]), "Werk", 1, cls="full"))
 for k, c in enumerate(CANVAS):
