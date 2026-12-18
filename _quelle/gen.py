@@ -41,7 +41,7 @@ W_ = lambda mid, w, h: ("wix", mid, w, h, "Acryl und Öl")
 O_ = lambda n, w, h: ("own", n, w, h, "Mixed Media, Acryl auf Leinwand")
 CURGROUPS = [
  ("Glut", "Rot, Orange, Rosé", [
-   O_("mixed-media-4", 1254, 1254), O_("mixed-media-3", 960, 1209),
+   O_("mixed-media-4", 1129, 1132), O_("mixed-media-3", 960, 1209),
    W_("0149eb_563ec89c7edd481b94cf1b4aaa1f8ef7~mv2.jpg", 480, 680), O_("mixed-media-2", 836, 1435)]),
  ("Wasser", "Türkis, Aqua, Lila", [
    O_("mixed-media-1", 745, 1012), W_("0149eb_ae8506d971114b3e8243268c38383a5f~mv2.png", 2660, 2713),
@@ -130,7 +130,7 @@ def cur_thumbs(prefix):
 
 # ---------- Start: ein Bild, statisch
 HOME = 0  # das quadratische Mixed-Media-Bild
-home = f"""<div class="stage still"><figure>{cur_img(HOME, eager=True, size=1254)}<figcaption class="lbl">Mixed Media, Acryl auf Leinwand</figcaption></figure></div>"""
+home = f"""<div class="stage still"><figure>{cur_img(HOME, eager=True, size=1600)}<figcaption class="lbl">Mixed Media, Acryl auf Leinwand</figcaption></figure></div>"""
 open(OUT + "/index.html", "w").write(page("Kristin Damaschke · Malerei", home, home=True))
 
 # ---------- Werk: Übersicht mit allen Vorschaubildern
