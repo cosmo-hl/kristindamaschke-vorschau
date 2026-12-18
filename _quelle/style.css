@@ -40,6 +40,7 @@ main{margin-left:var(--side);min-height:100svh;padding-bottom:8rem}
 .stage{position:relative;height:100svh}
 .stage a{position:absolute;inset:clamp(2rem,6vh,3.6rem) clamp(2rem,4vw,4rem) clamp(1.4rem,4vh,2.6rem);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.8s ease}
 .stage a.on{opacity:1;pointer-events:auto}
+.stage.still figure{position:absolute;inset:clamp(2rem,6vh,3.6rem) clamp(2rem,4vw,4rem) clamp(1.4rem,4vh,2.6rem);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0}
 .stage img{min-height:0;max-height:calc(100% - 3.4rem);max-width:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 2px 24px rgba(60,40,20,.12)}
 .stage .lbl{margin-top:1.3rem;font-size:.76rem;color:var(--mute);text-align:center}
 .stage .lbl i{color:var(--ink);font-size:1.05rem;margin-right:.35rem}
@@ -96,7 +97,7 @@ main{margin-left:var(--side);min-height:100svh;padding-bottom:8rem}
 .blk:first-of-type{margin-top:4rem}
 .blk .hd{display:flex;justify-content:space-between;align-items:baseline;gap:2rem;border-bottom:1px solid var(--hair);padding-bottom:.8rem}
 .blk .hd h2{font-family:var(--serif);font-size:1.9rem;line-height:1.1;font-weight:500}
-.blk .hd a{font-size:.76rem;color:var(--mute)}
+.blk .hd a,.blk .hd span{font-size:.76rem;color:var(--mute)}
 .blk .thumbs{padding:0;margin-top:2.6rem}
 .blk>.cap{display:block;margin-bottom:1.4rem}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem 3rem}
@@ -134,7 +135,7 @@ main{margin-left:var(--side);min-height:100svh;padding-bottom:8rem}
   .bot{order:5;margin:2.6rem var(--pad) 2.2rem;padding-top:1.2rem;border-top:1px solid var(--hair)}
   .home .bot{border-top:0;padding-top:0}
   .stage{height:min(125vw,70svh);margin-top:1.2rem}
-  .stage a{inset:0 var(--pad)}
+  .stage a,.stage.still figure{inset:0 var(--pad)}
   .dots{display:none}
   .two,.themes{grid-template-columns:1fr}
   .thumbs,.thumbs.big{grid-template-columns:1fr 1fr;gap:2rem 1.2rem}

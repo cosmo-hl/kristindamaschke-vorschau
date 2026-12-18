@@ -15,7 +15,7 @@ for f in glob.glob(OUT + "/*.html") + glob.glob(OUT + "/werk/**/*.html", recursi
     os.remove(f)
 os.makedirs(OUT + "/werk/leinwand", exist_ok=True)
 shutil.copy(os.path.join(HERE, "style.css"), OUT + "/style.css")
-V = "5"  # Versionsangabe der Stildatei, nach Änderungen erhöhen
+V = "6"  # Versionsangabe der Stildatei, nach Änderungen erhöhen
 
 OLD = "https://mail96198.wixsite.com/kristin-damaschke"
 SAATCHI = "https://www.saatchiart.com/damaschke"
@@ -31,32 +31,47 @@ def tag(src, w, h, alt, eager=False, srcset="", sizes="(max-width:900px) 92vw, 6
     ss = f' srcset="{srcset}" sizes="{sizes}"' if srcset else ""
     return f'<img src="{src}"{ss} width="{w}" height="{h}" alt="{e(alt)}"{"" if eager else " loading=lazy"} decoding=async onload="this.classList.add(\'ok\')">'
 
-# ---------- Aktuelle Arbeiten: Auswahl und Reihenfolge wie auf Kristins Seite „current works“
-CURRENT = [
- ("0149eb_a65dac85fc4f4e72bffee26c4479d53a~mv2.jpg", 476, 672),
- ("0149eb_6971268d2504416d8c8c68639626fef5~mv2.jpg", 2454, 2483),
- ("0149eb_563ec89c7edd481b94cf1b4aaa1f8ef7~mv2.jpg", 480, 680),
- ("0149eb_1ba89b283cf3418da4a0a3ad03758702~mv2.png", 2438, 2833),
- ("0149eb_165c700eff2f414e89885f3f68ab26f9~mv2.jpeg", 2600, 3471),
- ("0149eb_b0975b9cf87949258530d82870518c60~mv2.jpeg", 2151, 3170),
- ("0149eb_a52e5cc72cf7495389e30a511df61550~mv2.png", 2751, 3421),
- ("0149eb_a437e2e4728647f287e5911ee03482d8~mv2.jpg", 730, 683),
- ("0149eb_e15a971201c9459ca0d7e9e7a618d4d2~mv2.png", 2498, 2517),
- ("0149eb_601bfa1c03da4d37a7a24763285aa45c~mv2.png", 2307, 3139),
- ("0149eb_ae8506d971114b3e8243268c38383a5f~mv2.png", 2660, 2713),
- ("0149eb_cfe3e60207ce49a2855f734a085c41f2~mv2.png", 2761, 3444),
+# ---------- Aktuelle Arbeiten
+# Neun Bilder von Kristins Seite „current works“ (drei weitere dort sind dieselben Bilder wie
+# Formulation 012025, Formulation 032025 und Vivid Stillness und stehen nur unter Leinwand),
+# dazu vier Mixed-Media-Arbeiten, die Kristin zur Verfügung gestellt hat (Ordner bilder/).
+# Reihenfolge und Gruppen sind ein Vorschlag (Lesart), abgestimmt mit Alexander Tiffert.
+SITE = "https://cosmo-hl.github.io/kristindamaschke-vorschau/"
+W_ = lambda mid, w, h: ("wix", mid, w, h, "Acryl und Öl")
+O_ = lambda n, w, h: ("own", n, w, h, "Mixed Media, Acryl auf Leinwand")
+CURGROUPS = [
+ ("Glut", "Rot, Orange, Rosé", [
+   O_("mixed-media-4", 1254, 1254), O_("mixed-media-3", 960, 1209),
+   W_("0149eb_563ec89c7edd481b94cf1b4aaa1f8ef7~mv2.jpg", 480, 680), O_("mixed-media-2", 836, 1435)]),
+ ("Wasser", "Türkis, Aqua, Lila", [
+   O_("mixed-media-1", 745, 1012), W_("0149eb_ae8506d971114b3e8243268c38383a5f~mv2.png", 2660, 2713),
+   W_("0149eb_6971268d2504416d8c8c68639626fef5~mv2.jpg", 2454, 2483), W_("0149eb_1ba89b283cf3418da4a0a3ad03758702~mv2.png", 2438, 2833)]),
+ ("Erde und Licht", "Oliv, Ocker, Salbei", [
+   W_("0149eb_b0975b9cf87949258530d82870518c60~mv2.jpeg", 2151, 3170), W_("0149eb_cfe3e60207ce49a2855f734a085c41f2~mv2.png", 2761, 3444),
+   W_("0149eb_165c700eff2f414e89885f3f68ab26f9~mv2.jpeg", 2600, 3471), W_("0149eb_a437e2e4728647f287e5911ee03482d8~mv2.jpg", 730, 683),
+   W_("0149eb_a65dac85fc4f4e72bffee26c4479d53a~mv2.jpg", 476, 672)]),
 ]
+CURRENT = [c for g in CURGROUPS for c in g[2]]
+GROUP_OF = [gi for gi, g in enumerate(CURGROUPS) for _ in g[2]]
 def wix(mid, size):
     ext = mid.rsplit(".", 1)[1]
     return f"https://static.wixstatic.com/media/{mid}/v1/fit/w_{size},h_{size},q_90/kristin-damaschke.{ext}"
-def cur_img(i, eager=False, size=1100, sizes="(max-width:900px) 92vw, 60vw"):
-    mid, W, H = CURRENT[i]
+def cur_src(i, size):
+    """Adresse, Breite, Höhe der aktuellen Arbeit i, höchstens size Pixel an der langen Seite."""
+    kind, ref, W, H, tech = CURRENT[i]
     big = max(W, H)
-    s1 = min(size, big)
-    s2 = min(2 * size, big)
-    w, h = round(W * s1 / big), round(H * s1 / big)
-    srcset = f"{wix(mid, s1)} {w}w" + (f", {wix(mid, s2)} {round(W*s2/big)}w" if s2 > s1 else "")
-    return tag(wix(mid, s1), w, h, f"Kristin Damaschke, aktuelle Arbeit {i+1} von {len(CURRENT)}", eager, srcset, sizes)
+    if kind == "own":
+        if size <= 800:
+            r = 800 / big
+            return f"{SITE}bilder/{ref}-800.jpg", round(W * r), round(H * r)
+        return f"{SITE}bilder/{ref}-1600.jpg", W, H
+    s = min(size, big)
+    return wix(ref, s), round(W * s / big), round(H * s / big)
+def cur_img(i, eager=False, size=1100, sizes="(max-width:900px) 92vw, 60vw"):
+    u1, w, h = cur_src(i, size)
+    u2, w2, h2 = cur_src(i, 2 * size)
+    srcset = f"{u1} {w}w" + (f", {u2} {w2}w" if w2 > w else "")
+    return tag(u1, w, h, f"Kristin Damaschke, aktuelle Arbeit {i+1} von {len(CURRENT)}, {CURRENT[i][4]}", eager, srcset, sizes)
 
 # ---------- Leinwandarbeiten, wie auf Kristins Profil bei Saatchi Art (Formate dort in Zoll, Breite × Höhe)
 SA = "https://images.saatchiart.com/saatchi/650619/art/"
@@ -76,7 +91,7 @@ def can_img(c, eager=False):
     t, slug, f, src, w, h, u = c
     return tag(src, w, h, f"{t}, Kristin Damaschke, Acryl auf Leinwand, {f}", eager)
 
-GROUPS = [("leinwand", "Arbeiten auf Leinwand", "Acryl auf Leinwand"), ("aktuelle-arbeiten", "Aktuelle Arbeiten", "Acryl und Öl")]
+GROUPS = [("leinwand", "Arbeiten auf Leinwand", "Acryl auf Leinwand"), ("aktuelle-arbeiten", "Aktuelle Arbeiten", "Acryl, Öl, Mixed Media")]
 
 SOLO = [("2021","Art For Life","Moritz Consulting, Potsdam"),("2020","Abstrakte","Gallerie Cavissamba, Haselau"),("2020","Momente in Abstrakt","Elbmarschenhaus, Haseldorf"),("2019","SEIN","Kulturbotschaft, Hamburg"),("2018","Art For Life","VHS Halstenbek")]
 GROUP = [("2026","Echoes of becoming","Gallery R. Richter, Lübeck"),("2026","Spurensuche","Kunstraum, Lübeck"),("2025","Abstrakt Art","Galleri Chapman, Karlskrona, Schweden"),("2025","Begegnungen","Kunstraum, Lübeck"),("2021","Divulgarti Arte Italiana","Palazzo Divulgarti, Genua, Italien"),("2019","Little Treasures","Galerie di Marchi, Bologna, Italien"),("2015","Gallery Oliver Widmann","Oelkersallee, Hamburg")]
@@ -111,23 +126,11 @@ def can_thumbs(prefix):
     return thumbs([(f"{prefix}{c[1]}.html", can_img(c), c[0], f"Acryl auf Leinwand · {c[2]}") for c in CANVAS], "big")
 
 def cur_thumbs(prefix):
-    return thumbs([(f"{prefix}#a{i+1}", cur_img(i, size=480, sizes="12rem"), "", f"Aktuelle Arbeit {i+1}") for i in range(len(CURRENT))])
+    return thumbs([(f"{prefix}#a{i+1}", cur_img(i, size=480, sizes="12rem"), "", f"{CURGROUPS[GROUP_OF[i]][0]} · {i+1}") for i in range(len(CURRENT))])
 
-# ---------- Start: wechselnde Werke, mit Titel wo bekannt
-SHOW = [("c", 0), ("k", 6), ("c", 5), ("k", 4), ("c", 2), ("k", 11), ("c", 1), ("k", 1), ("c", 3), ("k", 9), ("c", 7)]
-slides, dots = "", ""
-for n, (kind, i) in enumerate(SHOW):
-    if kind == "c":
-        c = CANVAS[i]
-        slides += f'<a href="werk/leinwand/{c[1]}.html"{" class=on" if n == 0 else ""}>{can_img(c, eager=(n == 0))}<span class="lbl"><i>{e(c[0])}</i> Acryl auf Leinwand, {c[2]}</span></a>'
-    else:
-        slides += f'<a href="werk/aktuelle-arbeiten.html#a{i+1}">{cur_img(i)}<span class="lbl"><i>Aktuelle Arbeiten</i> {i+1} / {len(CURRENT)}</span></a>'
-    dots += f'<button aria-label="Bild {n+1}"{" class=on" if n == 0 else ""}></button>'
-home = f"""<div class="stage">{slides}<div class="dots">{dots}</div></div>
-<script>{{const S=[...document.querySelectorAll('.stage>a')],D=[...document.querySelectorAll('.dots button')];let n=0,t;
-const show=i=>{{n=i;S.forEach((a,k)=>a.classList.toggle('on',k==i));D.forEach((d,k)=>d.classList.toggle('on',k==i))}};
-const run=()=>{{clearInterval(t);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)t=setInterval(()=>show((n+1)%S.length),6500)}};
-D.forEach((d,i)=>d.addEventListener('click',()=>{{show(i);run()}}));run()}}</script>"""
+# ---------- Start: ein Bild, statisch
+HOME = 0  # das quadratische Mixed-Media-Bild
+home = f"""<div class="stage still"><figure>{cur_img(HOME, eager=True, size=1254)}<figcaption class="lbl">Mixed Media, Acryl auf Leinwand</figcaption></figure></div>"""
 open(OUT + "/index.html", "w").write(page("Kristin Damaschke · Malerei", home, home=True))
 
 # ---------- Werk: Übersicht mit allen Vorschaubildern
@@ -163,12 +166,18 @@ for k, c in enumerate(CANVAS):
 <nav class="pager"><a href="{prev[1]}.html"><small>Vorherige</small><i>{e(prev[0])}</i></a><a href="{nxt[1]}.html"><small>Nächste</small><i>{e(nxt[0])}</i></a></nav>"""
     open(f"{OUT}/werk/leinwand/{slug}.html", "w").write(page(f"{t} · Kristin Damaschke", body, "", 2, desc=f"{t}, Acryl auf Leinwand, {f}. Kristin Damaschke.", cur="leinwand"))
 
-# ---------- Aktuelle Arbeiten
+# ---------- Aktuelle Arbeiten, in drei Gruppen
 n = len(CURRENT)
-body = '<div class="title"><h1>Aktuelle Arbeiten</h1><p class="yr">Acryl und Öl auf Papier, Leinwand und Holz</p></div>'
-body += '<div class="intro"><p>Kristin Damaschke malt in Schichten. Jede Schicht reagiert auf das zuvor Geschaffene, Intuition und bewusste Entscheidung wechseln sich ab. So entsteht eine Tiefe, die den Blick in den Prozess hineinführt.</p><p>Zwölf Arbeiten in der Auswahl und Reihenfolge der Künstlerin.</p></div>'
+body = '<div class="title"><h1>Aktuelle Arbeiten</h1><p class="yr">Acryl, Öl und Mixed Media auf Papier, Leinwand und Holz</p></div>'
+body += '<div class="intro"><p>Kristin Damaschke malt in Schichten. Jede Schicht reagiert auf das zuvor Geschaffene, Intuition und bewusste Entscheidung wechseln sich ab. So entsteht eine Tiefe, die den Blick in den Prozess hineinführt.</p><p>Dreizehn Arbeiten in drei Gruppen, nach Farbe geordnet.</p></div>'
 body += cur_thumbs("")
-body += '<div class="seq">' + "".join(f'<figure id="a{i+1}">{cur_img(i)}<figcaption>Aktuelle Arbeit {i+1} / {n}</figcaption></figure>' for i in range(n)) + "</div>"
+k = 0
+for gname, gcol, items in CURGROUPS:
+    body += f'<section class="blk"><div class="hd"><h2>{e(gname)}</h2><span>{e(gcol)}</span></div><div class="seq">'
+    for _ in items:
+        body += f'<figure id="a{k+1}">{cur_img(k)}<figcaption>{e(CURRENT[k][4])} · {k+1} / {n}</figcaption></figure>'
+        k += 1
+    body += '</div></section>'
 body += f'<div class="blk" style="text-align:center"><a class="btn" href="mailto:{MAIL}?subject={quote("Anfrage zu den aktuellen Arbeiten")}">Anfrage zu einer Arbeit</a></div>'
 body += '<nav class="pager"><a href="leinwand.html"><small>Zurück</small><i>Arbeiten auf Leinwand</i></a></nav>'
 open(OUT + "/werk/aktuelle-arbeiten.html", "w").write(page("Aktuelle Arbeiten · Kristin Damaschke", body, "", 1, cur="aktuelle-arbeiten"))
@@ -222,7 +231,8 @@ Nicht für Suchmaschinen: `robots.txt` und `noindex` in jeder Seite sperren die 
 
 - `index.html` Start mit wechselnden Werken, `werk.html` Übersicht mit allen Vorschaubildern
 - `werk/leinwand.html` und `werk/leinwand/*.html`: acht Leinwandarbeiten, je eine Seite mit Titel, Technik, Format und Anfrage
-- `werk/aktuelle-arbeiten.html`: zwölf aktuelle Arbeiten in der Reihenfolge der Künstlerin
+- `werk/aktuelle-arbeiten.html`: dreizehn aktuelle Arbeiten in drei Gruppen (Vorschlag)
+- `bilder/`: vier Mixed-Media-Arbeiten, von Kristin zur Verfügung gestellt
 - `ausstellungen.html`, `ueber.html`, `kontakt.html`
 - `_quelle/gen.py` erzeugt Variante A, `_quelle/gen2.py` Variante B in `v2/` (`python3 _quelle/gen.py`, mit `TEST=1` ohne Bilder)
 

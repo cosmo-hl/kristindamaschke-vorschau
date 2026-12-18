@@ -31,6 +31,8 @@ main{padding:0 var(--pad) var(--pad)}
 .chap h2{font-size:var(--big);font-weight:500;letter-spacing:-.02em;line-height:1.1}
 .chap h2 a:hover{color:var(--mute)}
 .meta{font-size:12px;font-weight:600;margin:.4rem 0 1.2rem}
+.meta.sub{margin:1.6rem 0 .8rem;color:var(--mute)}
+.view.still{cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:clamp(10px,1.4vw,20px)}
 .row a{height:clamp(130px,15.5vw,230px);aspect-ratio:var(--r);flex:none}
 .row img{width:100%;height:100%;object-fit:cover;transition:opacity .2s}

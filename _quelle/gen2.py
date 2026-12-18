@@ -12,13 +12,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "v2")
 G = runpy.run_path(os.path.join(HERE, "gen.py"))  # erzeugt auch Variante A neu und liefert die Daten
 CANVAS, CURRENT, GROUP, SOLO, MAIL, OLD, SAATCHI = (G[k] for k in ("CANVAS", "CURRENT", "GROUP", "SOLO", "MAIL", "OLD", "SAATCHI"))
-wix, TEST, ph = G["wix"], G["TEST"], G["ph"]
+TEST, ph, cur_src, CURGROUPS, GROUP_OF = G["TEST"], G["ph"], G["cur_src"], G["CURGROUPS"], G["GROUP_OF"]
 
 for f in glob.glob(OUT + "/**/*.html", recursive=True):
     os.remove(f)
 os.makedirs(OUT + "/werk", exist_ok=True)
 shutil.copy(os.path.join(HERE, "style2.css"), OUT + "/style.css")
-V = "1"
+V = "2"
 
 def img(src, w, h, alt, eager=False, srcset="", sizes="100vw"):
     if TEST:
@@ -27,12 +27,10 @@ def img(src, w, h, alt, eager=False, srcset="", sizes="100vw"):
     return f'<img src="{src}"{ss} width="{w}" height="{h}" alt="{e(alt)}"{"" if eager else " loading=lazy"} decoding=async>'
 
 def cur(i, size=1600, eager=False, sizes="100vw"):
-    mid, W, H = CURRENT[i]
-    big = max(W, H); s1 = min(size, big)
-    w, h = round(W * s1 / big), round(H * s1 / big)
-    sm = min(800, big)
-    srcset = f"{wix(mid, sm)} {round(W*sm/big)}w" + (f", {wix(mid, s1)} {w}w" if s1 > sm else "")
-    return img(wix(mid, s1), w, h, f"Kristin Damaschke, aktuelle Arbeit {i+1} von {len(CURRENT)}", eager, srcset, sizes)
+    u1, w1, h1 = cur_src(i, 800)
+    u2, w2, h2 = cur_src(i, size)
+    srcset = f"{u1} {w1}w" + (f", {u2} {w2}w" if w2 > w1 else "")
+    return img(u2, w2, h2, f"Kristin Damaschke, aktuelle Arbeit {i+1} von {len(CURRENT)}, {CURRENT[i][4]}", eager, srcset, sizes)
 
 def can(c, eager=False):
     t, slug, f, src, w, h, u = c
@@ -64,24 +62,17 @@ def viewer(slides, extra=""):
     figs = "".join(f'<figure{f" id={i}" if i else ""}{"" if k == 0 else " hidden"}><div class="pic">{im}</div><figcaption><span>{cap}</span><span class="count"><b>{k+1}</b> / {len(slides)}</span></figcaption></figure>' for k, (i, im, cap) in enumerate(slides))
     return f'<div class="view">{figs}</div>{extra}{VIEWER_JS}'
 
-# ---------- Start: ein Bild zur Zeit
-SHOW = [("c", 0), ("k", 6), ("c", 5), ("k", 4), ("c", 2), ("k", 11), ("c", 1), ("k", 1), ("c", 3), ("k", 9), ("c", 7)]
-slides = []
-for n, (kind, i) in enumerate(SHOW):
-    if kind == "c":
-        c = CANVAS[i]
-        slides.append(("", f'<a href="werk/{c[1]}.html">{can(c, n == 0)}</a>', f'<a href="werk/{c[1]}.html"><i>{e(c[0])}</i>, Acryl auf Leinwand, {c[2].replace(' ', '&nbsp;')}</a>'))
-    else:
-        slides.append(("", f'<a href="werk/aktuelle-arbeiten.html#a{i+1}">{cur(i)}</a>', f'<a href="werk/aktuelle-arbeiten.html#a{i+1}">Aktuelle Arbeiten, {i+1} / {len(CURRENT)}</a>'))
-open(OUT + "/index.html", "w").write(page("Kristin Damaschke", viewer(slides), cls="full"))
+# ---------- Start: ein Bild, statisch, ohne Klick
+home = f'<div class="view still"><figure><div class="pic">{cur(0, eager=True)}</div><figcaption><span>Mixed Media, Acryl auf Leinwand</span></figcaption></figure></div>'
+open(OUT + "/index.html", "w").write(page("Kristin Damaschke", home, cls="full"))
 
 # ---------- Werk: Kapitel mit Bildreihen
 def row(items):
     return '<div class="row">' + "".join(f'<a href="{h}" style="--r:{w/h_:.4f}">{im}</a>' for h, im, w, h_ in items) + "</div>"
 werk = f"""<section class="chap"><h2><a href="werk/leinwand.html">Arbeiten auf Leinwand</a></h2><p class="meta">Acryl auf Leinwand · {len(CANVAS)} Arbeiten</p>
 {row([(f"werk/{c[1]}.html", can(c), c[4], c[5]) for c in CANVAS])}</section>
-<section class="chap"><h2><a href="werk/aktuelle-arbeiten.html">Aktuelle Arbeiten</a></h2><p class="meta">Acryl und Öl auf Papier, Leinwand und Holz · {len(CURRENT)} Arbeiten</p>
-{row([(f"werk/aktuelle-arbeiten.html#a{i+1}", cur(i, 800, sizes="20rem"), CURRENT[i][1], CURRENT[i][2]) for i in range(len(CURRENT))])}</section>"""
+<section class="chap"><h2><a href="werk/aktuelle-arbeiten.html">Aktuelle Arbeiten</a></h2><p class="meta">Acryl, Öl und Mixed Media auf Papier, Leinwand und Holz · {len(CURRENT)} Arbeiten in drei Gruppen</p>
+{"".join(f'<p class="meta sub">{e(g[0])} · {e(g[1])}</p>' + row([(f"werk/aktuelle-arbeiten.html#a{i+1}", cur(i, 800, sizes="20rem"), CURRENT[i][2], CURRENT[i][3]) for i in range(len(CURRENT)) if GROUP_OF[i] == gi]) for gi, g in enumerate(CURGROUPS))}</section>"""
 open(OUT + "/werk.html", "w").write(page("Werk · Kristin Damaschke", werk, "Werk"))
 
 # ---------- Kapitel Leinwand: ein Bild zur Zeit, je Werk auch eine eigene Seite
@@ -97,7 +88,7 @@ for k, c in enumerate(CANVAS):
 
 # ---------- Kapitel Aktuelle Arbeiten
 open(OUT + "/werk/aktuelle-arbeiten.html", "w").write(page("Aktuelle Arbeiten · Kristin Damaschke",
-    viewer([(f"a{i+1}", cur(i, eager=i == 0), f'Aktuelle Arbeiten, Acryl und Öl &nbsp;·&nbsp; <a href="mailto:{MAIL}?subject={quote("Anfrage zu einer aktuellen Arbeit")}">Anfrage</a>') for i in range(len(CURRENT))]),
+    viewer([(f"a{i+1}", cur(i, eager=i == 0), f'{e(CURGROUPS[GROUP_OF[i]][0])} &nbsp;·&nbsp; {e(CURRENT[i][4])} &nbsp;·&nbsp; <a href="mailto:{MAIL}?subject={quote("Anfrage zu einer aktuellen Arbeit")}">Anfrage</a>') for i in range(len(CURRENT))]),
     "Werk", 1, cls="full"))
 
 # ---------- Über: Text und Ausstellungen, wie die Bio-Seite des Vorbilds
