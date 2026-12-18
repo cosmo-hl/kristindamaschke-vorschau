@@ -13,6 +13,11 @@ OUT = os.path.join(os.path.dirname(HERE), "v2")
 G = runpy.run_path(os.path.join(HERE, "gen.py"))  # erzeugt Variante A (unverändert) und liefert Werkdaten
 CANVAS, GROUP, SOLO, MAIL, OLD, SAATCHI = (G[k] for k in ("CANVAS", "GROUP", "SOLO", "MAIL", "OLD", "SAATCHI"))
 TEST, ph, wix = G["TEST"], G["ph"], G["wix"]
+# Leinwandarbeiten in Variante B nach Farbe und Fluss geordnet (Vorschlag): vom hellen Bunt über
+# Nachtblau und Ocker zu Graublau, dann zur runden Leichtigkeit und zum stillen Schluss.
+ORDER = ["formulation-012025", "substitution", "formulation-032025", "echoes-of-what-was-true",
+         "interstitial-spaces", "drift-into-change", "vivid-stillness", "silent-colors"]
+CANVAS = sorted(CANVAS, key=lambda c: ORDER.index(c[1]))
 
 # ---------- Aktuelle Arbeiten
 # Neun Bilder von Kristins Seite „current works“ (drei weitere dort sind dieselben Bilder wie

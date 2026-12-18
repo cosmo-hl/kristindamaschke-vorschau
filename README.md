@@ -13,5 +13,3 @@ Bilder liegen nicht in diesem Repository. Sie werden von Kristins bestehender We
 (static.wixstatic.com) und von ihrem Profil bei Saatchi Art geladen.
 Alle Rechte an den Bildern liegen bei Kristin Damaschke.
 Schriften: Cormorant Garamond und Inter (SIL Open Font License), vom eigenen Server. Keine Cookies, kein Tracking.
-Variante B nutzt zusätzlich die vier Mixed-Media-Arbeiten im Ordner `bilder/` (von Kristin zur Verfügung gestellt),
-zeigt die aktuellen Arbeiten in drei Gruppen (Vorschlag) und auf der Startseite ein Bild ohne Wechsel.
