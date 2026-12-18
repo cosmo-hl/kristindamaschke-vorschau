@@ -7,7 +7,7 @@ Nicht für Suchmaschinen: `robots.txt` und `noindex` in jeder Seite sperren die 
 - `werk/leinwand.html` und `werk/leinwand/*.html`: acht Leinwandarbeiten, je eine Seite mit Titel, Technik, Format und Anfrage
 - `werk/aktuelle-arbeiten.html`: zwölf aktuelle Arbeiten in der Reihenfolge der Künstlerin
 - `ausstellungen.html`, `ueber.html`, `kontakt.html`
-- `_quelle/gen.py` erzeugt alle Seiten (`python3 _quelle/gen.py`, mit `TEST=1` ohne Bilder)
+- `_quelle/gen.py` erzeugt Variante A, `_quelle/gen2.py` Variante B in `v2/` (`python3 _quelle/gen.py`, mit `TEST=1` ohne Bilder)
 
 Bilder liegen nicht in diesem Repository. Sie werden von Kristins bestehender Website
 (static.wixstatic.com) und von ihrem Profil bei Saatchi Art geladen.
