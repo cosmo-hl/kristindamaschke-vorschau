@@ -10,9 +10,44 @@ from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "v2")
-G = runpy.run_path(os.path.join(HERE, "gen.py"))  # erzeugt auch Variante A neu und liefert die Daten
-CANVAS, CURRENT, GROUP, SOLO, MAIL, OLD, SAATCHI = (G[k] for k in ("CANVAS", "CURRENT", "GROUP", "SOLO", "MAIL", "OLD", "SAATCHI"))
-TEST, ph, cur_src, CURGROUPS, GROUP_OF = G["TEST"], G["ph"], G["cur_src"], G["CURGROUPS"], G["GROUP_OF"]
+G = runpy.run_path(os.path.join(HERE, "gen.py"))  # erzeugt Variante A (unverändert) und liefert Werkdaten
+CANVAS, GROUP, SOLO, MAIL, OLD, SAATCHI = (G[k] for k in ("CANVAS", "GROUP", "SOLO", "MAIL", "OLD", "SAATCHI"))
+TEST, ph, wix = G["TEST"], G["ph"], G["wix"]
+
+# ---------- Aktuelle Arbeiten
+# Neun Bilder von Kristins Seite „current works“ (drei weitere dort sind dieselben Bilder wie
+# Formulation 012025, Formulation 032025 und Vivid Stillness und stehen nur unter Leinwand),
+# dazu vier Mixed-Media-Arbeiten, die Kristin zur Verfügung gestellt hat (Ordner bilder/).
+# Reihenfolge und Gruppen sind ein Vorschlag (Lesart), abgestimmt mit Alexander Tiffert.
+SITE = "https://cosmo-hl.github.io/kristindamaschke-vorschau/"
+W_ = lambda mid, w, h: ("wix", mid, w, h, "Acryl und Öl")
+O_ = lambda n, w, h: ("own", n, w, h, "Mixed Media, Acryl auf Leinwand")
+CURGROUPS = [
+ ("Glut", "Rot, Orange, Rosé", [
+   O_("mixed-media-4", 1129, 1132), O_("mixed-media-3", 960, 1209),
+   W_("0149eb_563ec89c7edd481b94cf1b4aaa1f8ef7~mv2.jpg", 480, 680), O_("mixed-media-2", 836, 1435)]),
+ ("Wasser", "Türkis, Aqua, Lila", [
+   O_("mixed-media-1", 745, 1012), W_("0149eb_ae8506d971114b3e8243268c38383a5f~mv2.png", 2660, 2713),
+   W_("0149eb_6971268d2504416d8c8c68639626fef5~mv2.jpg", 2454, 2483), W_("0149eb_1ba89b283cf3418da4a0a3ad03758702~mv2.png", 2438, 2833)]),
+ ("Erde und Licht", "Oliv, Ocker, Salbei", [
+   W_("0149eb_b0975b9cf87949258530d82870518c60~mv2.jpeg", 2151, 3170), W_("0149eb_cfe3e60207ce49a2855f734a085c41f2~mv2.png", 2761, 3444),
+   W_("0149eb_165c700eff2f414e89885f3f68ab26f9~mv2.jpeg", 2600, 3471), W_("0149eb_a437e2e4728647f287e5911ee03482d8~mv2.jpg", 730, 683),
+   W_("0149eb_a65dac85fc4f4e72bffee26c4479d53a~mv2.jpg", 476, 672)]),
+]
+CURRENT = [c for g in CURGROUPS for c in g[2]]
+GROUP_OF = [gi for gi, g in enumerate(CURGROUPS) for _ in g[2]]
+def cur_src(i, size):
+    """Adresse, Breite, Höhe der aktuellen Arbeit i, höchstens size Pixel an der langen Seite."""
+    kind, ref, W, H, tech = CURRENT[i]
+    big = max(W, H)
+    if kind == "own":
+        if size <= 800:
+            r = 800 / big
+            return f"{SITE}bilder/{ref}-800.jpg", round(W * r), round(H * r)
+        return f"{SITE}bilder/{ref}-1600.jpg", W, H
+    s = min(size, big)
+    return wix(ref, s), round(W * s / big), round(H * s / big)
+
 
 for f in glob.glob(OUT + "/**/*.html", recursive=True):
     os.remove(f)
