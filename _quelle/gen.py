@@ -91,6 +91,7 @@ def page(title, body, active="", depth=0, desc="Kristin Damaschke, Malerin in Wi
     return f"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="preload" href="{p}fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{p}fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
